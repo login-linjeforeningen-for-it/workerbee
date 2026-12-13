@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    uses: login-linjeforeningen-for-it/.github/.github/workflows/build-image.yml@main
+    uses: login-linjeforeningen-for-it/.github/.github/workflows/build-image.yml@e3ef9942b73e45614cffa4b20568bf85c6d1be59
     permissions:
       contents: read
       packages: write
