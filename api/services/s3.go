@@ -7,6 +7,7 @@ import (
 	"mime/multipart"
 	"sort"
 	"strings"
+	"workerbee/config"
 	"workerbee/models"
 	"workerbee/repositories"
 )
@@ -64,6 +65,10 @@ func (ss *StorageService) ListBuckets(ctx context.Context) ([]models.S3BucketSum
 	})
 
 	return buckets, nil
+}
+
+func (ss *StorageService) ListAssets(ctx context.Context) ([]models.S3ObjectSummary, error) {
+	return ss.ListObjects(ctx, config.StorageBucket, "assets/")
 }
 
 func (ss *StorageService) ListObjects(ctx context.Context, bucket string, prefix string) ([]models.S3ObjectSummary, error) {
