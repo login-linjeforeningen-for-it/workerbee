@@ -1,4 +1,4 @@
-FROM golang:1.26-alpine AS builder
+FROM golang:1.27.5-alpine3.25 AS builder
 
 RUN apk add --no-cache \
     build-base \
@@ -10,7 +10,7 @@ COPY ./api/go.mod .
 COPY ./api/go.sum .
 RUN go mod download
 
-RUN go install github.com/swaggo/swag/cmd/swag@latest
+RUN go install github.com/swaggo/swag/cmd/swag@v1.16.6
 
 COPY ./api .
 
@@ -18,7 +18,7 @@ RUN swag init -g main.go -o ./docs
 
 RUN go build -o main main.go
 
-FROM alpine:latest
+FROM alpine:3.25.1
 
 RUN apk add --no-cache \
     libwebp \
