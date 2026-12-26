@@ -6,7 +6,10 @@ on:
 
 jobs:
   build:
-    uses: login-linjeforeningen-for-it/.github/.github/workflows/build-image.yml@337ae5a604be4c8d08a1cf46a4ad898220417095
+    uses: login-linjeforeningen-for-it/.github/.github/workflows/build-image.yml@a09bae353d6ec1524e4b6fce91695a722341d9fd
     permissions:
       contents: read
       packages: write
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
