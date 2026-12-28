@@ -3,6 +3,8 @@ package services
 import (
 	"bytes"
 	"context"
+	"errors"
+	"fmt"
 	"io"
 	"log"
 	"path/filepath"
@@ -59,7 +61,7 @@ func NewCompressorService(imageRepo repositories.ImageRepository, albumsRepo rep
 
 func isRawKey(filename string) bool {
 	split := strings.Split(filename, "_")
-	if len(split) < 2 {
+	if len(split) < 3 {
 		return false
 	}
 	return split[2] == "raw"
@@ -101,37 +103,38 @@ func (cs *CompressorService) CompressAllAlbums(ctx context.Context) error {
 		}
 	}
 
+	var failed error
 	for _, rel := range rawImages {
-		albumParts := strings.Split(rel, "/")
-		if len(albumParts) < 2 {
-			continue
-		}
-		albumID := albumParts[0]
-		rawFilename := albumParts[1]
-		rawKey := internal.ALBUM_PATH + rel
-
-		rc, _, err := cs.imageRepo.GetObject(ctx, rawKey)
-		if err != nil {
-			return err
-		}
-
-		buf, err := cs.compressImageStream(rc)
-		rc.Close()
-		if err != nil {
-			return err
-		}
-
-		compressedKey := compressedKeyFromRaw(rel)
-		if err := cs.imageRepo.UploadImage(ctx, compressedKey, "image/webp", buf); err != nil {
-			return err
-		}
-
-		err = cs.albumsRepo.DeleteAlbumImage(ctx, internal.ALBUM_PATH+albumID+"/"+rawFilename, albumID)
-		if err != nil {
-			return err
+		if err := cs.compressAlbumImage(ctx, rel); err != nil {
+			failed = errors.Join(failed, fmt.Errorf("%s: %w", rel, err))
 		}
 	}
-	return nil
+	return failed
+}
+
+func (cs *CompressorService) compressAlbumImage(ctx context.Context, rel string) error {
+	albumID, _, found := strings.Cut(rel, "/")
+	if !found {
+		return nil
+	}
+	rawKey := internal.ALBUM_PATH + rel
+
+	rc, _, err := cs.imageRepo.GetObject(ctx, rawKey)
+	if err != nil {
+		return err
+	}
+	defer rc.Close()
+
+	buf, err := cs.compressImageStream(rc)
+	if err != nil {
+		return err
+	}
+
+	if err := cs.imageRepo.UploadImage(ctx, compressedKeyFromRaw(rel), "image/webp", buf); err != nil {
+		return err
+	}
+
+	return cs.albumsRepo.DeleteAlbumImage(ctx, rawKey, albumID)
 }
 
 func (cs *CompressorService) compressImageStream(src io.Reader) (*bytes.Buffer, error) {
