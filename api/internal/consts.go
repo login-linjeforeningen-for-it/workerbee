@@ -11,5 +11,6 @@ const (
 	MaxDimension                  = 2400
 	ImageRatio                    = 2.5
 	MaxImageUploadSize            = 50 << 20
+	MaxImagePixels                = 64_000_000
 	WebPImageQuality              = 82
 )

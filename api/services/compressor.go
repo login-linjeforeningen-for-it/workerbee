@@ -138,7 +138,12 @@ func (cs *CompressorService) compressAlbumImage(ctx context.Context, rel string)
 }
 
 func (cs *CompressorService) compressImageStream(src io.Reader) (*bytes.Buffer, error) {
-	img, err := imaging.Decode(src, imaging.AutoOrientation(true))
+	limited, err := internal.LimitImagePixels(src)
+	if err != nil {
+		return nil, err
+	}
+
+	img, err := imaging.Decode(limited, imaging.AutoOrientation(true))
 	if err != nil {
 		return nil, err
 	}

@@ -47,7 +47,12 @@ func (is *ImageService) UploadImage(file *multipart.FileHeader, ctx context.Cont
 	}
 	defer src.Close()
 
-	img, _, err := image.Decode(src)
+	limited, err := internal.LimitImagePixels(src)
+	if err != nil {
+		return "", err
+	}
+
+	img, _, err := image.Decode(limited)
 	if err != nil {
 		return "", err
 	}

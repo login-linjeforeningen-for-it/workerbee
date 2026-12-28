@@ -21,6 +21,7 @@ var (
 	ErrInvalid                = errors.New("invalid user data")
 	ErrInvalidImagePath       = errors.New("invalid image path")
 	ErrImageTooLarge          = errors.New("image size exceeds maximum limit")
+	ErrTooManyPixels          = errors.New("image has too many pixels")
 	ErrInvalidImageRatio      = errors.New("invalid image aspect ratio")
 	ErrUnauthorized           = errors.New("unauthorized opperation")
 	ErrInvalidForeignKey      = errors.New("error foreign key does not exist")
@@ -54,6 +55,7 @@ var (
 		},
 		ErrInvalidJobType:         {Status: http.StatusBadRequest, Message: "invalid job type does not exist in enum"},
 		ErrImageTooLarge:          {Status: http.StatusBadRequest, Message: "image size exceeds maximum limit, max 50MB"},
+		ErrTooManyPixels:          {Status: http.StatusBadRequest, Message: "image has too many pixels, max 64 megapixels"},
 		ErrInvalidImageRatio:      {Status: http.StatusBadRequest, Message: "invalid image aspect ratio, max 2.5"},
 		ErrS3ClientNotInitialized: {Status: http.StatusInternalServerError, Message: "s3 client not initialized"},
 		ErrConflict:               {Status: http.StatusConflict, Message: "resource already exists"},

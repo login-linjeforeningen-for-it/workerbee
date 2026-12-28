@@ -1,7 +1,10 @@
 package internal
 
 import (
+	"bytes"
 	"fmt"
+	"image"
+	"io"
 	"net/url"
 	"strings"
 	"time"
@@ -16,6 +19,18 @@ func ParseCacheControlHeader(t *time.Time) int {
 	}
 
 	return secondsUntilPublish + 5
+}
+
+func LimitImagePixels(src io.Reader) (io.Reader, error) {
+	header := new(bytes.Buffer)
+	config, _, err := image.DecodeConfig(io.TeeReader(src, header))
+	if err != nil {
+		return nil, err
+	}
+	if config.Width*config.Height > MaxImagePixels {
+		return nil, ErrTooManyPixels
+	}
+	return io.MultiReader(header, src), nil
 }
 
 func DownscaleImage(width, height int) (int, int) {
