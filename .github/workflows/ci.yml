@@ -13,3 +13,9 @@ jobs:
     secrets:
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  bump:
+    needs: build
+    uses: login-linjeforeningen-for-it/.github/.github/workflows/trigger-bump.yml@23f32ce124bc19d87cbf2e08dcd883bda4684ca9
+    permissions:
+      id-token: write
