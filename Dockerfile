@@ -20,7 +20,7 @@ RUN go build -o main main.go
 
 FROM alpine:3.25.1
 
-RUN apk add --no-cache \
+RUN apk upgrade --no-cache && apk add --no-cache \
     libwebp \
     varnish \
     tzdata \
