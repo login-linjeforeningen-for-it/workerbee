@@ -20,11 +20,11 @@ RUN go build -o main main.go
 
 FROM alpine:3.25.1
 
-RUN apk upgrade --no-cache && apk add --no-cache \
+RUN apk upgrade --no-cache && addgroup -S -g 102 app && adduser -S -u 101 -G app app \
+    && apk add --no-cache \
     libwebp \
     varnish \
-    tzdata \
-    && addgroup -S app && adduser -S app -G app
+    tzdata
 
 WORKDIR /app
 
